@@ -1,24 +1,16 @@
-# Security notes
+# Security & Threat Model
 
-## Threat model
+## Threat Model
 
-`trysac-skill-overlap-detector` is a pure library without I/O. The main risks are:
+`skill-overlap-detector` analyzes untrusted `SKILL.md` files and file systems collected from third-party sources.
 
-- **Supply chain**: a compromised dependency or CI action. Mitigation: standard library only,
-  `Cargo.lock` with crates.io checksums and `--locked` builds, `cargo-audit` (RustSec) and
-  OSV-Scanner in the gates, Dependabot weekly updates, actions pinned by commit SHA, minimal
-  workflow permissions.
-- **Leaked secrets**: tokens committed by mistake. Mitigation: `gitleaks` runs in the local gates
-  and in CI; `.env` files are git-ignored.
-- **Insecure code**: memory unsafety, disabled TLS verification, command injection. Mitigation:
-  `unsafe_code = "forbid"` in `Cargo.toml`, clippy with `-D warnings`, and the factory's Semgrep
-  rules (`.semgrep/factory-rules.yml`, `nosemgrep` ignored); fix the code instead of silencing it.
-- **Untrusted input**: callers may pass hostile strings. Mitigation: validate input and return
-  explicit errors; never panic on input; never spawn a shell with untrusted data.
+### Defended
 
-## Publishing
+- **Resource Exhaustion**: The tool strictly enforces `MAX_SKILL_FILE_BYTES` (1 MiB per file), `MAX_SCAN_DEPTH` (16), and `MAX_SKILLS` (2,048) to prevent memory or recursion exhaustion.
+- **Code Execution**: No skill logic or external scripts are executed. The tool only parses Markdown and reads file metadata.
+- **Environment Access**: The tool does not access the network, read environment variables, or interact with external system state.
+- **Information Leakage**: Error messages are truncated to 180 characters to prevent accidental exposure of large file contents.
 
-Releases are git tags; publishing to crates.io needs a registry token, which is never stored in the
-repository.
+### Not Defended
 
-To report a vulnerability, see [SECURITY.md](../SECURITY.md).
+- Malicious text embedded in `SKILL.md` content that does not violate the parser constraints remains in the report output.

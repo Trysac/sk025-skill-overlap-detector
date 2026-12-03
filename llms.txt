@@ -1,16 +1,10 @@
 # skill-overlap-detector
 
-> Detect installed skills that overlap or contradict: duplicate triggers, near-identical descriptions and opposing instructions. Use when many skills are installed or the agent picks the wrong one Rust crate `trysac-skill-overlap-detector`, library `skill_overlap_detector`, MIT licensed,
-> Rust >= 1.88 (edition 2024), standard library only.
+Detects conflicts in installed agent skills: duplicate triggers, near-identical descriptions, and opposing instructions. Rust library `skill_overlap_detector`, MIT licensed, Rust >= 1.88 (2024 edition).
 
 ## Docs
 
-- [README](README.md): problem, install, usage example
-- [AGENTS](AGENTS.md): commands, folder map, conventions, limits
-- [Architecture](docs/ARCHITECTURE.md): shape of the crate and its public API
-- [Testing](docs/TESTING.md): how to run and extend the tests
-
-## Optional
-
-- [Stack](docs/STACK.md): tools used and discarded
-- [Changelog](CHANGELOG.md): release history
+- [README](README.md): Problem, install, usage, exit codes.
+- [Project](docs/PROJECT.md): Objective, scope, out-of-scope.
+- [Security](docs/SECURITY.md): Threat model and resource limits.
+- [Testing](docs/TESTING.md): Test suite structure and coverage.

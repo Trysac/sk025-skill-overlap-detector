@@ -1,31 +1,12 @@
 # Architecture
 
-## Purpose
+## Overview
 
-`trysac-skill-overlap-detector` is a small, dependency-free Rust library: Detect installed skills that overlap or contradict: duplicate triggers, near-identical descriptions and opposing instructions. Use when many skills are installed or the agent picks the wrong one
+`skill-overlap-detector` (`trysac-skill-overlap-detector`) is organized as a zero-dependency Rust library (`src/lib.rs`) with a thin binary wrapper (`src/main.rs`), accompanied by a POSIX `sh`/`awk` Lite skill under `skill/skill-overlap-detector/` and an extended Pro pack under `pro/skill-overlap-detector/`.
 
-## Shape
+## Components
 
-```text
-caller code --> crate skill_overlap_detector (src/lib.rs)
-                    |
-                    +-- pure functions, no I/O, no global mutable state
-                    +-- private modules under src/ (optional)
-```
-
-- **Public API**: every `pub` item reachable from `src/lib.rs`. Private modules and `pub(crate)` items
-  may change without a major version.
-- **Errors**: invalid input returns `Err` with the crate's `Error` enum (`#[non_exhaustive]`, so new
-  variants are not breaking). The library never panics on input, prints or exits.
-- **Side effects**: none. If a feature needs I/O, accept a trait (`std::io::Read` or a small custom
-  one) instead of opening resources, and record the choice in an ADR.
-- **Safety**: `unsafe` code is forbidden by the crate's lints.
-
-## Quality contract
-
-`scripts/check` is the single definition of the gates; `fabrica.json` tells the factory and CI
-how to run it. See [TESTING.md](TESTING.md).
-
-## Decisions
-
-Architecture decisions are recorded in [decisions/](decisions/) as numbered ADRs.
+1. **Parser (`parse_skill_str`)**: Enforces `MAX_SKILL_FILE_BYTES` (1 MiB), parses the opening and closing `---` YAML frontmatter delimiters, extracts `name` and `description` with their 1-based line numbers, and scans the Markdown body for explicit trigger clauses, polarized instructions, and script references.
+2. **Comparison Engine (`compare_pair`, `description_similarity`)**: Evaluates rules `SK025-R01` through `SK025-R05` deterministically using `BTreeSet` and `BTreeMap` collections so output ordering is independent of hash seeds.
+3. **Scanner (`scan_paths`)**: Traverses directories up to `MAX_SCAN_DEPTH` (16) and caps total skills at `MAX_SKILLS` (2,048), emitting warnings for malformed frontmatter or single-skill directories without failing the run.
+4. **Renderers (`ScanReport::render_markdown`, `ScanReport::render_json`)**: Produce deterministic Markdown and JSON reports without external serialization crates.

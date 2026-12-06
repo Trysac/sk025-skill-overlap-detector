@@ -1,6 +1,8 @@
 ---
 name: skill-overlap-detector
 description: "Detect installed skills that overlap or contradict: duplicate triggers, near-identical descriptions and opposing instructions. Use when many skills are installed or the agent picks the wrong one."
+metadata:
+  version: "1.0.0"
 ---
 
 # Skill Overlap Detector (Lite)
@@ -13,6 +15,14 @@ Use this skill when a workspace or user profile has accumulated multiple install
 - "I have two code review skills, which one is redundant?"
 - "Find contradictory instructions across my skills."
 - "Clean up my installed skills folder."
+
+## When NOT to use
+
+- Fixing a single skill that never triggers: use skill-trigger-writer.
+- Ranking skills by context cost: use skill-context-budget.
+- Security review of a downloaded skill: use skill-supply-guard.
+- Semantic overlap phrased in very different words: the lite script compares text, so read the pairs it misses by hand.
+- Deciding which skill wins at runtime: the detector reports overlaps; resolving them means editing descriptions yourself.
 
 ## Agent workflow
 
